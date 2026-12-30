@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Topik Cùng HYO - Luyện Viết TOPIK II</title>
+
+  <!-- Cấu hình PWA / iOS Web App -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Topik HYO" />
+  <meta name="theme-color" content="#FBF9F5" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FBF9F5',
+            surface: '#FFFFFF',
+            navy: '#1E3A5F',
+            'navy-dark': '#152A45',
+            teal: '#0F766E',
+            'teal-soft': '#E6F4F1',
+            amber: '#D97706',
+            'amber-soft': '#FEF3C7',
+            border: '#E8E3D9',
+            muted: '#6B7280',
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            kr: ['"Noto Sans KR"', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(30, 58, 95, 0.06)',
+            nav: '0 -4px 20px -2px rgba(30, 58, 95, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Tối ưu Safe Area cho iPhone có Tai thỏ / Dynamic Island */
+    body {
+      background-color: #FBF9F5;
+      color: #1F2937;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    /* Tùy chỉnh thanh cuộn nhẹ nhàng */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1CBC0; border-radius: 9999px; }
+
+    /* Giấy ô vuông Wongoji (원고지) */
+    .wongoji-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      background-color: #E5E0D8;
+      border: 1.5px solid #C85A53;
+      padding: 2px;
+      border-radius: 8px;
+    }
+    @media (min-width: 480px) {
+      .wongoji-grid {
+        grid-template-columns: repeat(15, 1fr);
+      }
+    }
+    @media (min-width: 640px) {
+      .wongoji-grid {
+        grid-template-columns: repeat(20, 1fr);
+      }
+    }
+    .wongoji-cell {
+      aspect-ratio: 1 / 1.08;
+      background-color: #FFFFFF;
+      border: 0.5px solid #EABEB9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1F2937;
+      user-select: none;
+    }
+    .wongoji-cell.is-space {
+      background-color: #FAF8F5;
+    }
+    .wongoji-cell.is-punct {
+      color: #C85A53;
+      font-weight: 600;
+    }
+
+    /* Hiệu ứng chuyển màn hình mượt */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-soft selection:text-teal">
+
+  <!-- Toast Thông báo (thay thế alert) -->
+  <div id="toast" class="bg-navy text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+    <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-msg">Đã lưu thành công!</span>
+  </div>
+
+  <!-- Container chính (giới hạn max-w-2xl để đẹp cả trên iPhone & Tablet/Desktop) -->
+  <div class="max-w-2xl mx-auto min-h-screen flex flex-col">
+
+    <!-- Header chung -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-border/70 safe-top px-4 pb-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          효
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-navy leading-tight tracking-tight">Topik Cùng HYO</h1>
+          <p class="text-[11px] text-muted font-medium">Luyện Viết (쓰기) TOPIK II</p>
+        </div>
+      </div>
+      <div id="header-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-soft text-teal">
+        Tự học mỗi ngày
+      </div>
+      <button onclick="openSettingsModal()" title="Cài đặt Google Sheets CSV" aria-label="Cài đặt" class="ml-2 p-2 rounded-xl bg-white border border-border text-navy hover:bg-cream active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Nội dung động của 4 Tab -->
+    <main id="app-content" class="flex-1 px-4 pt-4 pb-6 fade-in"></main>
+
+  </div>
+
+  <!-- Modal Cài đặt Google Sheets CSV (dành cho giáo viên) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-navy/40 backdrop-blur-xs p-0 sm:p-4" onclick="handleSettingsBackdropClick(event)">
+    <div class="bg-cream w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-border shadow-xl p-5 space-y-4 max-h-[90vh] overflow-y-auto safe-bottom">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-navy">Cài đặt Google Sheets CSV</h2>
+          <p class="text-xs text-muted">Tự động đồng bộ đề bài (DeBai) và ghi chú (GhiChu)</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl bg-white border border-border text-muted hover:text-navy">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 bg-white border border-border rounded-2xl p-4">
+        <div>
+          <label for="input-debai-url" class="block text-xs font-bold text-navy mb-1">Link CSV trang DeBai</label>
+          <input id="input-debai-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv"
+            class="w-full text-xs px-3 py-2.5 rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal bg-cream/40" />
+        </div>
+        <div>
+          <label for="input-ghichu-url" class="block text-xs font-bold text-navy mb-1">Link CSV trang GhiChu</label>
+          <input id="input-ghichu-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv"
+            class="w-full text-xs px-3 py-2.5 rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal bg-cream/40" />
+        </div>
+        <div id="settings-test-result" class="hidden text-xs rounded-xl p-2.5 border"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="testSheetConnections()" class="bg-white border border-border text-navy text-xs font-semibold py-2.5 rounded-xl hover:bg-cream active:scale-95 transition">
+          Kiểm tra kết nối
+        </button>
+        <button onclick="saveAndSyncSettings()" class="bg-teal text-white text-xs font-semibold py-2.5 rounded-xl hover:opacity-95 active:scale-95 transition">
+          Lưu & Đồng bộ ngay
+        </button>
+      </div>
+
+      <button onclick="resetSheetSettings()" class="w-full text-xs font-semibold py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
+        Khôi phục mặc định (Xóa URL & Cache)
+      </button>
+    </div>
+  </div>
+
+  <!-- Thanh điều hướng dưới cùng (Bottom Navigation Bar) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-border shadow-nav safe-bottom">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="navigate('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-navy transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Trang chủ</span>
+      </button>
+
+      <button onclick="navigate('practice')" data-tab="practice" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 7.125L16.875 4.5" />
+        </svg>
+        <span class="text-[11px] font-medium">Luyện tập</span>
+      </button>
+
+      <button onclick="navigate('saved')" data-tab="saved" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition-colors">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span id="saved-count-dot" class="hidden absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-teal text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[11px] font-medium">Bài đã lưu</span>
+      </button>
+
+      <button onclick="navigate('tips')" data-tab="tips" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+        <span class="text-[11px] font-medium">Mẹo viết</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================
+    // 1. DỮ LIỆU ĐỀ MẪU TOPIK II - PHẦN VIẾT (쓰기)
+    // =========================================================
+    const QUESTION_TYPES = [
+      { id: 51, label: 'Câu 51', title: 'Điền chỗ trống (Thư / Thông báo)', points: 10, timeSec: 5 * 60, color: 'bg-sky-50 text-sky-700 border-sky-200', badge: 'bg-sky-100 text-sky-800' },
+      { id: 52, label: 'Câu 52', title: 'Điền chỗ trống (Văn giải thích)', points: 10, timeSec: 5 * 60, color: 'bg-teal-soft text-teal border-teal/20', badge: 'bg-teal/10 text-teal' },
+      { id: 53, label: 'Câu 53', title: 'Phân tích biểu đồ (200–300 chữ)', points: 30, timeSec: 15 * 60, color: 'bg-indigo-50 text-indigo-700 border-indigo-200', badge: 'bg-indigo-100 text-indigo-800' },
+      { id: 54, label: 'Câu 54', title: 'Viết nghị luận (600–700 chữ)', points: 50, timeSec: 30 * 60, color: 'bg-amber-soft text-amber border-amber/20', badge: 'bg-amber/15 text-amber' },
+    ];
+
+    const PROMPTS = {
+      51: [
+        {
+          id: '51-1',
+          title: 'Đề 1: Xin đổi lịch hẹn gặp giáo sư',
+          category: 'Email thực tế',
+          textBefore: '김 선생님께,\n\n안녕하세요? 저는 이번 학기 한국어 수업을 듣고 있는 학생 민지입니다.\n다름이 아니라 이번 주 금요일에 선생님과 상담 약속을 잡았는데, 갑자기 고향에서 가족이 오셔서 ( ㉠ ) 같습니다.\n죄송하지만 상담 날짜를 다음 주 월요일이나 화요일로 ( ㉡ )?',
+          textAfter: '\n\n시간이 되실 때 답장을 주시면 감사하겠습니다.\n민지 올림',
+          hint: '㉠ Cần cấu trúc phỏng đoán tình huống không thể thực hiện (못 + V + -(으)ㄹ 것 같다 / V-기 어려울 것 같다).\n㉡ Lời nhờ vả lịch sự trong email gửi người trên (V-아/어 주실 수 있습니까? / V-아/어 주시겠습니까?).',
+          answerA: '상담에 가기 어려울 것',
+          answerB: '바꿔 주실 수 있습니까',
+          explanation: '• (㉠) Khi từ chối hoặc báo không thể đến hẹn, nên dùng cách nói giảm nhẹ: "참석하기 어려울 것 같다", "못 갈 것 같다" hoặc "만나 뵙기 어려울 것 같다".\n• (㉡) Nhờ vả giáo sư đổi lịch bằng đuôi câu trang trọng "-습니다/습니까?": "바꿔 주실 수 있습니까?" hoặc "미뤄 주실 수 있습니까?".'
+        },
+        {
+          id: '51-2',
+          title: 'Đề 2: Thông báo tìm đồ thất lạc ở ký túc xá',
+          category: 'Thông báo / Bảng tin',
+          textBefore: '지갑을 찾습니다.\n\n어제(12월 29일) 오후 5시쯤 기숙사 1층 휴게실 소파에서 검은색 지갑을 ( ㉠ ).\n지갑 안에는 학생증과 현금이 조금 들어 있습니다.\n혹시 지갑을 보시거나 주우신 분은 아래 전화번호로 ( ㉡ ).\n꼭 연락 부탁드립니다.',
+          textAfter: '\n\n전화번호: 010-1234-5678',
+          hint: '㉠ Động từ "làm mất / đánh rơi" ở thì quá khứ trang trọng (잃어버렸습니다 / 두고 왔습니다).\n㉡ Câu yêu cầu lịch sự theo đuôi -(으)십시오 hoặc -아/어 주시기 바랍니다.',
+          answerA: '잃어버렸습니다',
+          answerB: '연락해 주시기 바랍니다',
+          explanation: '• (㉠) Ngữ cảnh thông báo tìm đồ dùng đuôi câu -습니다/ㅂ니다: "잃어버렸습니다" (đã làm mất) hoặc "두고 내렸습니다".\n• (㉡) Trong bảng tin công cộng, mẫu câu "연락해 주시기 바랍니다" hoặc "연락해 주십시오" luôn ghi điểm tối đa.'
+        }
+      ],
+      52: [
+        {
+          id: '52-1',
+          title: 'Đề 1: Tầm quan trọng của giấc ngủ trưa',
+          category: 'Đời sống / Sức khỏe',
+          textBefore: '점심 식사 후에 잠깐 낮잠을 자는 것은 건강에 도움이 된다. 15분에서 20분 정도의 짧은 낮잠은 오전 동안 쌓인 피로를 풀어 주고 오후의 집중력을 ( ㉠ ). 그러나 낮잠을 너무 오래 자면 오히려 밤에 잠이 오지 않을 수 있다. 따라서 낮잠은 30분 이내로 ( ㉡ ).',
+          textAfter: '',
+          hint: '㉠ Tương quan với "피로를 풀어 주고" (giải tỏa mệt mỏi và...) → cần động từ mang nghĩa "làm tăng / nâng cao" sự tập trung (높여 준다 / 향상시킨다).\n㉡ Đưa ra lời khuyên / kết luận với "따라서" → cần đuôi câu "-(으)는 것이 좋다".',
+          answerA: '높여 준다',
+          answerB: '자는 것이 좋다',
+          explanation: '• Lưu ý quan trọng ở Câu 52: Văn viết giải thích phải dùng đuôi câu trần thuật "-(ㄴ/는)다" (không dùng -요 hay -습니다).\n• (㉠) "집중력을 높여 준다" (làm tăng khả năng tập trung) là collocation chuẩn.\n• (㉡) Sau "따라서" (vì vậy), đưa lời khuyên bằng "30분 이내로 자는 것이 좋다" (nên ngủ trong vòng 30 phút).'
+        },
+        {
+          id: '52-2',
+          title: 'Đề 2: Sự phát triển của sách điện tử',
+          category: 'Xã hội / Công nghệ',
+          textBefore: '최근 스마트폰이나 태블릿으로 책을 읽는 사람들이 많아지고 있다. 종이책과 달리 전자책은 무겁지 않아서 휴대하기 편하다. 또한 원하는 부분을 빠르게 ( ㉠ ) 장점도 있다. 하지만 전자책을 오래 보면 눈이 쉽게 피로해지기 때문에 ( ㉡ ) 주의해야 한다.',
+          textAfter: '',
+          hint: '㉠ Định ngữ bổ nghĩa cho danh từ "장점" → động từ "tìm kiếm" (찾을 수 있다는 / 검색하기 쉽다는).\n㉡ Chỉ sự thận trọng khi sử dụng màn hình lâu → "너무 오래 보지 않도록" hoặc "적당히 쉬어 가며 보도록".',
+          answerA: '찾을 수 있다는',
+          answerB: '오래 보지 않도록',
+          explanation: '• (㉠) Đứng trước "장점도 있다" ta thường dùng dạng rút gọn trích dẫn gián tiếp "-(으)ㄹ 수 있다는" (có ưu điểm là có thể...).\n• (㉡) Đứng trước "주의해야 한다" luôn đi cùng cấu trúc "-(으)지 않도록" (chú ý để không...).'
+        }
+      ],
+      53: [
+        {
+          id: '53-1',
+          title: 'Đề 1: Khảo sát thói quen sử dụng thư viện',
+          category: 'Biểu đồ cột + Nguyên nhân',
+          minChars: 200,
+          maxChars: 300,
+          surveyTitle: '도서관 이용 목적 변화 (단위: %)',
+          surveyOrg: '한국독서진흥원 (2020년 vs 2025년)',
+          chartData: [
+            { label: '공부/시험 준비', y2020: 52, y2025: 38 },
+            { label: '도서 대출', y2020: 28, y2025: 34 },
+            { label: '휴식/문화 공간', y2020: 12, y2025: 20 },
+            { label: '기타', y2020: 8, y2025: 8 }
+          ],
+          causes: [
+            '카페형·복합문화공간 도서관 증가 (Tăng số lượng thư viện mô hình quán cà phê, không gian văn hóa phức hợp)',
+            '온라인 강의 보편화 (Việc học bài/luyện thi trực tuyến trở nên phổ biến)'
+          ],
+          sampleAnswer: '한국독서진흥원에서 2020년과 2025년의 도서관 이용 목적 변화를 조사하였다. 그 결과 공부 및 시험 준비를 위해 도서관을 찾는 비율은 2020년 52%에서 2025년 38%로 감소하였다. 반면 도서 대출은 28%에서 34%로, 휴식 및 문화 공간으로 이용하는 비율은 12%에서 20%로 증가하였다. 기타는 두 해 모두 8%로 변화가 없었다. 이러한 변화는 온라인 강의가 보편화되면서 집에서 공부하는 사람이 늘었고, 카페형 복합문화공간 도서관이 증가했기 때문인 것으로 나타났다.',
+          keyVocab: [
+            '조사하였다 (đã khảo sát)',
+            '~에서 ~로 감소하였다 (giảm từ ... xuống ...)',
+            '반면 ~는 증가하였다 (ngược lại ... đã tăng)',
+            '변화가 없었다 (không có sự thay đổi)',
+            '~기 때문인 것으로 나타났다 (cho thấy là do ...)'
+          ]
+        },
+        {
+          id: '53-2',
+          title: 'Đề 2: Xu hướng mua sắm trực tuyến của giới trẻ',
+          category: 'Biểu đồ xu hướng',
+          minChars: 200,
+          maxChars: 300,
+          surveyTitle: '20대 온라인 쇼핑 이용 이유 (단위: %)',
+          surveyOrg: '소비자연구소 (2025년)',
+          chartData: [
+            { label: '시간·장소 제약 없음', y2020: 30, y2025: 45 },
+            { label: '가격 비교 편리', y2020: 35, y2025: 28 },
+            { label: '빠른 배송', y2020: 20, y2025: 19 },
+            { label: '기타', y2020: 15, y2025: 8 }
+          ],
+          causes: [
+            '모바일 결제 시스템의 발전 (Sự phát triển của hệ thống thanh toán di động)',
+            '바쁜 일상 속 효율성 중시 (Đề cao tính hiệu quả trong nhịp sống bận rộn)'
+          ],
+          sampleAnswer: '소비자연구소에서 2020년과 2025년의 20대 온라인 쇼핑 이용 이유를 조사하였다. 조사 결과 시간과 장소의 제약이 없다는 응답은 2020년 30%에서 2025년 45%로 크게 증가하였다. 반면 가격 비교가 편리하다는 응답은 35%에서 28%로, 빠른 배송은 20%에서 19%로 소폭 감소하였고, 기타는 15%에서 8%로 줄었다. 이는 모바일 결제 시스템이 발전하고 바쁜 일상 속에서 효율성을 중시하는 경향이 강해졌기 때문인 것으로 보인다.',
+          keyVocab: [
+            '크게 증가하였다 (tăng mạnh)',
+            '소폭 감소하였다 (giảm nhẹ)',
+            '~로 줄었다 (giảm xuống còn ...)',
+            '~는 경향이 강해지다 (xu hướng ... trở nên mạnh mẽ)'
+          ]
+        }
+      ],
+      54: [
+        {
+          id: '54-1',
+          title: 'Đề 1: Vai trò của thất bại trong thành công',
+          category: 'Nghị luận xã hội',
+          minChars: 600,
+          maxChars: 700,
+          promptText: '누구나 살면서 크고 작은 실패를 경험한다. 실패는 두렵고 피하고 싶은 일이지만, 성공을 위해 반드시 필요한 과정이라고 생각하는 사람들도 많다. 아래 내용을 중심으로 "성공과 실패의 관계"에 대한 자신의 생각을 쓰라.\n\n1) 사람들은 왜 실패를 두려워하는가?\n2) 실패가 성공에 어떤 긍정적인 영향을 미치는가?\n3) 실패를 극복하고 성장하기 위해 어떤 태도가 필요한가?',
+          outline: [
+            'Mở bài (~120 chữ): Nêu thực tế ai cũng gặp thất bại, giới thiệu vấn đề "thất bại có ý nghĩa thế nào với thành công".',
+            'Thân bài 1 (~180 chữ): Giải thích lý do con người sợ thất bại (sợ bị đánh giá, tốn thời gian/công sức, mất tự tin).',
+            'Thân bài 2 (~180 chữ): Tác động tích cực của thất bại (rút ra bài học, nhận ra điểm yếu, rèn luyện bản lĩnh).',
+            'Kết bài (~150 chữ): Thái độ cần có (chấp nhận thất bại, phân tích nguyên nhân và kiên trì thử lại).'
+          ],
+          sampleAnswer: '인생을 살면서 누구나 한 번쯤은 크고 작은 실패를 경험하게 된다. 대부분의 사람들은 실패를 두려워하고 피하고 싶어 하지만, 실패는 성공으로 나아가는 데 중요한 밑거름이 될 수 있다. 사람들이 실패를 두려워하는 가장 큰 이유는 노력한 시간과 비용이 헛수고가 될지도 모른다는 불안감 때문이다. 또한 주변 사람들의 부정적인 시선이나 평가 때문에 자신감을 잃을까 봐 걱정하기도 한다.\n\n그러나 실패는 성공에 여러 가지 긍정적인 영향을 미친다. 첫째, 실패를 통해 자신의 부족한 점과 문제의 원인을 객관적으로 파악할 수 있다. 둘째, 어려움을 직접 겪어 보면서 문제 해결 능력과 위기 대처 능력이 향상된다. 성공한 많은 인물들 역시 수많은 시행착오를 거친 끝에 목표를 달성할 수 있었다.\n\n따라서 실패를 극복하고 성장하기 위해서는 올바른 태도가 필요하다. 실패했을 때 좌절하거나 남을 탓하기보다 그 원인을 차분히 분석하고 같은 실수를 반복하지 않도록 노력해야 한다. 나아가 작은 실패를 두려워하지 않고 끊임없이 도전하는 용기를 가져야 한다. 이러한 자세를 지닌다면 실패는 끝이 아니라 새로운 성공의 시작이 될 것이다.',
+          keyVocab: [
+            '밑거름이 되다 (trở thành nền tảng/bệ phóng)',
+            '헛수고가 되다 (trở thành công cốc)',
+            '객관적으로 파악하다 (nắm bắt một cách khách quan)',
+            '시행착오를 거치다 (trải qua thử và sai)',
+            '좌절하다 (nản lòng, suy sụp)',
+            '끊임없이 도전하다 (không ngừng thử thách)'
+          ]
+        }
+      ]
+    };
+
+    const TIPS_DATA = [
+      {
+        category: 'Câu 51',
+        title: 'Câu 51: Thư / Thông báo (10đ)',
+        badge: '5 phút · Kính ngữ',
+        points: [
+          'Dùng đuôi câu trang trọng: <strong>-습니다/ㅂ니다, -습니까/ㅂ니까?</strong>',
+          'Hỏi thăm/Mở đầu: <strong>다름이 아니라 ~ (Không có gì khác, tôi viết thư này vì...)</strong>',
+          'Nhờ vả lịch sự: <strong>-아/어 주실 수 있습니까? / -아/어 주시기 바랍니다.</strong>',
+          'Xin lỗi/Từ chối nhẹ nhàng: <strong>-기 어려울 것 같습니다. / 죄송하지만 ~</strong>'
+        ]
+      },
+      {
+        category: 'Câu 52',
+        title: 'Câu 52: Văn giải thích (10đ)',
+        badge: '5 phút · Đuôi -(ㄴ/는)다',
+        points: [
+          'Bắt buộc dùng văn viết trần thuật: <strong>-(ㄴ/는)다, -이다, -는다</strong>.',
+          'Đọc kỹ câu trước và sau để giữ đúng <strong>cặp từ liên kết</strong> (반면, 그러나, 따라서, 왜냐하면).',
+          'Cấu trúc kết luận khuyên nhủ: <strong>-(으)는 것이 좋다, -(으)ㄹ 필요가 있다.</strong>',
+          'Chú ý chia đúng định ngữ trước danh từ (<strong>-는다는 장점, -(으)ㄹ 수 있다는 뜻</strong>).'
+        ]
+      },
+      {
+        category: 'Câu 53',
+        title: 'Câu 53: Phân tích biểu đồ (30đ)',
+        badge: '15 phút · 200–300 chữ',
+        points: [
+          'Mở bài 1 câu: <strong>[Cơ quan]에서 [Chủ đề]에 대해 조사하였다.</strong>',
+          'Tăng/Giảm: <strong>~에서 ~로 증가하였다(늘었다) / 감소하였다(줄었다).</strong>',
+          'Chiếm tỉ trọng: <strong>~%를 차지하였다 / ~%로 가장 높았다.</strong>',
+          'Nguyên nhân: <strong>이러한 변화는 ~기 때문인 것으로 나타났다(보인다).</strong>'
+        ]
+      },
+      {
+        category: 'Câu 54',
+        title: 'Câu 54: Nghị luận xã hội (50đ)',
+        badge: '30 phút · 600–700 chữ',
+        points: [
+          'Đảm bảo đủ 3 ý hỏi của đề bài, chia đoạn rõ ràng (Mở – Thân 1 – Thân 2 – Kết).',
+          'Từ nối ăn điểm: <strong>첫째 / 둘째, 그러나, 따라서, 나아가, 이러한 자세를 지닌다면</strong>.',
+          'Tuyệt đối không dùng văn nói (그래서, 너무, ~해요, ~것 같아요).',
+          'Dành 3 phút cuối kiểm tra lại đuôi câu và số chữ (tốt nhất khoảng <strong>620–670 chữ</strong>).'
+        ]
+      },
+      {
+        category: 'Quy tắc 원고지',
+        title: 'Quy tắc viết giấy ô vuông (원고지)',
+        badge: 'Chuẩn TOPIK II',
+        points: [
+          'Đầu mỗi đoạn văn mới: <strong>Thụt vào 1 ô trống</strong>.',
+          'Mỗi dấu cách giữa hai từ (띄어쓰기) = <strong>1 ô trống</strong>.',
+          'Dấu chấm (.) và dấu phẩy (,): viết ở góc trái dưới của ô riêng, không viết sang đầu dòng mới.',
+          'Chữ số Ả Rập (ví dụ 2025): thường viết <strong>2 chữ số trong 1 ô</strong>.'
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 1B. CẤU HÌNH GOOGLE SHEETS CSV AUTO-SYNC & RFC-4180 PARSER
+    // =========================================================
+    const SHEET_DEBAI_CSV_URL = '';
+    const SHEET_GHICHU_CSV_URL = '';
+
+    const STORAGE_KEY = 'topik_hyo_saved_essays_v1';
+    const SHEET_URLS_KEY = 'topik_hyo_sheet_urls_v1';
+    const SHEET_CACHE_KEY = 'topik_hyo_sheet_cache_v1';
+
+    // Lưu bản gốc mặc định để hỗ trợ chuyển đổi/khôi phục
+    const BUILTIN_PROMPTS = JSON.parse(JSON.stringify(PROMPTS));
+    const BUILTIN_TIPS = JSON.parse(JSON.stringify(TIPS_DATA));
+
+    /**
+     * Bộ phân tích CSV chuẩn RFC-4180:
+     * - Xử lý BOM (\uFEFF)
+     * - Hỗ trợ dấu ngoặc kép, xuống dòng bên trong ngoặc kép, escape ""
+     */
+    function parseCSV(text) {
+      if (!text || typeof text !== 'string') return [];
+      const input = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
+        const next = input[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      if (rows.length === 0) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1)
+        .filter(r => r.some(cell => String(cell || '').trim() !== ''))
+        .map(r => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            obj[h] = (r[idx] ?? '').trim();
+          });
+          return obj;
+        });
+    }
+
+    function getConfiguredUrls() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SHEET_URLS_KEY) || '{}');
+        return {
+          debaiUrl: (saved.debaiUrl ?? SHEET_DEBAI_CSV_URL).trim(),
+          ghichuUrl: (saved.ghichuUrl ?? SHEET_GHICHU_CSV_URL).trim(),
+        };
+      } catch (e) {
+        return { debaiUrl: SHEET_DEBAI_CSV_URL, ghichuUrl: SHEET_GHICHU_CSV_URL };
+      }
+    }
+
+    function saveConfiguredUrls(debaiUrl, ghichuUrl) {
+      localStorage.setItem(SHEET_URLS_KEY, JSON.stringify({
+        debaiUrl: (debaiUrl || '').trim(),
+        ghichuUrl: (ghichuUrl || '').trim(),
+      }));
+    }
+
+    function withCacheBust(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      return `${url}${sep}_cb=${Date.now()}`;
+    }
+
+    function mapDeBaiRowsToPrompts(rows) {
+      const grouped = { 51: [], 52: [], 53: [], 54: [] };
+
+      rows.forEach((r, idx) => {
+        const typeNum = Number(String(r.DangCau || '').replace(/\D/g, ''));
+        if (![51, 52, 53, 54].includes(typeNum)) return;
+
+        const id = r.ID || `sheet-${typeNum}-${idx + 1}`;
+        const title = r.TieuDe || `Đề ${idx + 1} (Google Sheets)`;
+        const deBai = r.DeBai || '';
+        const danY = r.DanY || '';
+        const baiMau = r.BaiMau || '';
+        const vocabList = (r.TuVungTrongTam || '')
+          .split(/\n|\|/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const timeMin = Number(r.ThoiGianPhut);
+        if (timeMin > 0) {
+          const meta = QUESTION_TYPES.find(t => t.id === typeNum);
+          if (meta) meta.timeSec = timeMin * 60;
+        }
+
+        if (typeNum <= 52) {
+          const parts = deBai.split('---ANSWER---');
+          const ansParts = (parts[1] || '').split('|');
+          grouped[typeNum].push({
+            id,
+            title,
+            category: 'Google Sheets',
+            textBefore: parts[0] || deBai,
+            textAfter: '',
+            hint: danY || 'Đọc kỹ ngữ cảnh trước và sau chỗ trống.',
+            answerA: (ansParts[0] || '').trim() || 'Xem phần giải thích',
+            answerB: (ansParts[1] || '').trim() || 'Xem phần giải thích',
+            explanation: baiMau || 'Đã đồng bộ từ trang DeBai.'
+          });
+        } else if (typeNum === 53) {
+          grouped[53].push({
+            id,
+            title,
+            category: 'Biểu đồ (Google Sheets)',
+            minChars: 200,
+            maxChars: 300,
+            surveyTitle: title,
+            surveyOrg: 'Google Sheets CSV',
+            chartData: BUILTIN_PROMPTS[53][0].chartData,
+            causes: danY ? danY.split(/\n|\|/).map(s => s.trim()).filter(Boolean) : ['Xem đề bài chi tiết'],
+            promptText: deBai,
+            outline: danY ? danY.split(/\n|\|/).map(s => s.trim()).filter(Boolean) : [],
+            sampleAnswer: baiMau,
+            keyVocab: vocabList
+          });
+        } else {
+          grouped[54].push({
+            id,
+            title,
+            category: 'Nghị luận (Google Sheets)',
+            minChars: 600,
+            maxChars: 700,
+            promptText: deBai,
+            outline: danY ? danY.split(/\n|\|/).map(s => s.trim()).filter(Boolean) : ['Mở bài', 'Thân bài', 'Kết bài'],
+            sampleAnswer: baiMau,
+            keyVocab: vocabList
+          });
+        }
+      });
+
+      [51, 52, 53, 54].forEach(k => {
+        PROMPTS[k] = grouped[k].length > 0 ? grouped[k] : BUILTIN_PROMPTS[k];
+      });
+    }
+
+    function mapGhiChuRowsToTips(rows) {
+      if (!rows || rows.length === 0) {
+        TIPS_DATA.splice(0, TIPS_DATA.length, ...BUILTIN_TIPS);
+        return;
+      }
+
+      const grouped = new Map();
+      rows.forEach(r => {
+        const cat = r.DanhMuc || 'Ghi chú chung';
+        const heading = r.TieuDe || cat;
+        const content = r.NoiDung || '';
+        const key = `${cat}__${heading}`;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            category: cat,
+            title: heading,
+            badge: cat,
+            points: []
+          });
+        }
+        if (content) {
+          content.split(/\n|\|/).map(s => s.trim()).filter(Boolean).forEach(line => {
+            grouped.get(key).points.push(escapeHtml(line));
+          });
+        }
+      });
+
+      const mapped = Array.from(grouped.values());
+      if (mapped.length > 0) {
+        TIPS_DATA.splice(0, TIPS_DATA.length, ...mapped);
+      }
+    }
+
+    async function fetchCsvText(url) {
+      const res = await fetch(withCacheBust(url), { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    }
+
+    function loadCachedSheetData() {
+      try {
+        const raw = localStorage.getItem(SHEET_CACHE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCachedSheetData(cacheObj) {
+      try {
+        localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify(cacheObj));
+      } catch (e) {
+        // Bỏ qua nếu vượt hạn mức lưu trữ
+      }
+    }
+
+    function updateSyncHeaderBadge() {
+      const badge = document.getElementById('header-badge');
+      if (!badge) return;
+      const mode = state.sync.source;
+      if (mode === 'sheets') {
+        badge.textContent = 'Sheets CSV';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-soft text-teal';
+      } else if (mode === 'cache') {
+        badge.textContent = 'Cache máy';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-soft text-amber';
+      } else {
+        badge.textContent = 'Dữ liệu mẫu';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+    }
+
+    async function syncFromGoogleSheets(showFeedback = false) {
+      const { debaiUrl, ghichuUrl } = getConfiguredUrls();
+      state.sync.syncing = true;
+      if (state.activeTab === 'home') renderApp();
+
+      const cached = loadCachedSheetData();
+      let debaiRows = null;
+      let ghichuRows = null;
+      let fetchedAny = false;
+
+      try {
+        if (debaiUrl) {
+          const csv = await fetchCsvText(debaiUrl);
+          debaiRows = parseCSV(csv);
+          fetchedAny = true;
+        }
+      } catch (err) {
+        debaiRows = null;
+      }
+
+      try {
+        if (ghichuUrl) {
+          const csv = await fetchCsvText(ghichuUrl);
+          ghichuRows = parseCSV(csv);
+          fetchedAny = true;
+        }
+      } catch (err) {
+        ghichuRows = null;
+      }
+
+      if (fetchedAny && (debaiRows || ghichuRows)) {
+        const finalDebai = debaiRows || cached?.debaiRows || null;
+        const finalGhichu = ghichuRows || cached?.ghichuRows || null;
+        const syncedAt = new Date().toLocaleString('vi-VN', {
+          hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+
+        if (finalDebai) mapDeBaiRowsToPrompts(finalDebai);
+        if (finalGhichu) mapGhiChuRowsToTips(finalGhichu);
+
+        saveCachedSheetData({
+          debaiRows: finalDebai,
+          ghichuRows: finalGhichu,
+          syncedAt,
+        });
+
+        state.sync = {
+          source: 'sheets',
+          lastSync: syncedAt,
+          syncing: false,
+          message: 'Đã đồng bộ từ Google Sheets CSV.'
+        };
+        if (showFeedback) showToast('Đã đồng bộ dữ liệu từ Google Sheets!');
+      } else if (cached && (cached.debaiRows || cached.ghichuRows)) {
+        if (cached.debaiRows) mapDeBaiRowsToPrompts(cached.debaiRows);
+        if (cached.ghichuRows) mapGhiChuRowsToTips(cached.ghichuRows);
+        state.sync = {
+          source: 'cache',
+          lastSync: cached.syncedAt || 'Đã lưu cục bộ',
+          syncing: false,
+          message: 'Đang dùng dữ liệu cache trong máy (offline hoặc chưa kết nối được).'
+        };
+        if (showFeedback) showToast('Không kết nối được Sheets, đang dùng cache máy.');
+      } else {
+        [51, 52, 53, 54].forEach(k => { PROMPTS[k] = BUILTIN_PROMPTS[k]; });
+        TIPS_DATA.splice(0, TIPS_DATA.length, ...BUILTIN_TIPS);
+        state.sync = {
+          source: 'fallback',
+          lastSync: 'Chưa đồng bộ',
+          syncing: false,
+          message: 'Đang dùng dữ liệu mẫu tích hợp sẵn.'
+        };
+        if (showFeedback) showToast('Chưa cấu hình URL CSV, đang dùng dữ liệu mẫu.');
+      }
+
+      updateSyncHeaderBadge();
+      resetTimerForType(state.currentType);
+      renderApp();
+    }
+
+    // =========================================================
+    // 2. QUẢN LÝ TRẠNG THÁI (STATE) & LOCALSTORAGE
+    // =========================================================
+    let state = {
+      activeTab: 'home',       // 'home' | 'practice' | 'saved' | 'tips'
+      currentType: 51,         // 51 | 52 | 53 | 54
+      currentPromptIdx: 0,
+      drafts: {
+        ansA: '',
+        ansB: '',
+        essay: '',
+      },
+      viewMode: 'editor',      // 'editor' | 'wongoji'
+      showHint: false,
+      showAnswer: false,
+      checklist: {
+        ending: false,
+        length: false,
+        formal: false,
+        structure: false,
+      },
+      editingSavedId: null,
+      savedItems: [],
+      sync: {
+        source: 'fallback',  // 'sheets' | 'cache' | 'fallback'
+        lastSync: 'Chưa đồng bộ',
+        syncing: false,
+        message: 'Đang dùng dữ liệu mẫu tích hợp sẵn.'
+      },
+      timer: {
+        remaining: 5 * 60,
+        running: false,
+        intervalId: null,
+      }
+    };
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state.savedItems = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        state.savedItems = [];
+      }
+      updateSavedBadge();
+    }
+
+    function persistSaved() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedItems));
+      } catch (e) {
+        showToast('Bộ nhớ trình duyệt đã đầy!', true);
+      }
+      updateSavedBadge();
+    }
+
+    function updateSavedBadge() {
+      const dot = document.getElementById('saved-count-dot');
+      if (!dot) return;
+      if (state.savedItems.length > 0) {
+        dot.textContent = state.savedItems.length;
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 3. TIỆN ÍCH (TOAST, COPY, TIMER, WONGOJI)
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, successMsg = 'Đã sao chép bài viết!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Không thể sao chép, vui lòng chọn tay.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopTimer() {
+      if (state.timer.intervalId) {
+        clearInterval(state.timer.intervalId);
+        state.timer.intervalId = null;
+      }
+      state.timer.running = false;
+    }
+
+    function resetTimerForType(typeId) {
+      stopTimer();
+      const meta = QUESTION_TYPES.find(t => t.id === typeId);
+      state.timer.remaining = meta ? meta.timeSec : 300;
+    }
+
+    function toggleTimer() {
+      if (state.timer.running) {
+        stopTimer();
+      } else {
+        if (state.timer.remaining <= 0) {
+          resetTimerForType(state.currentType);
+        }
+        state.timer.running = true;
+        state.timer.intervalId = setInterval(() => {
+          if (state.timer.remaining > 0) {
+            state.timer.remaining--;
+            const el = document.getElementById('timer-display');
+            if (el) el.textContent = formatTime(state.timer.remaining);
+          } else {
+            stopTimer();
+            showToast('Hết giờ làm bài! Hãy kiểm tra lại bài viết.');
+            renderTimerBtn();
+          }
+        }, 1000);
+      }
+      renderTimerBtn();
+    }
+
+    function resetTimer() {
+      resetTimerForType(state.currentType);
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = formatTime(state.timer.remaining);
+      renderTimerBtn();
+    }
+
+    function renderTimerBtn() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (!btn) return;
+      btn.textContent = state.timer.running ? 'Tạm dừng' : 'Bắt đầu';
+      btn.className = state.timer.running
+        ? 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-soft text-amber transition active:scale-95'
+        : 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal text-white transition active:scale-95';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Vẽ biểu đồ cột SVG cho Câu 53
+    function renderBarChartSVG(data) {
+      const maxVal = 60;
+      const width = 340;
+      const height = 165;
+      const padLeft = 30;
+      const padBottom = 38;
+      const chartW = width - padLeft - 10;
+      const chartH = height - padBottom - 16;
+      const groupW = chartW / data.length;
+
+      let gridLines = '';
+      [0, 20, 40, 60].forEach(val => {
+        const y = 16 + chartH - (val / maxVal) * chartH;
+        gridLines += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - 8}" y2="${y}" stroke="#E8E3D9" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="${padLeft - 5}" y="${y + 4}" text-anchor="end" fill="#6B7280" font-size="9">${val}</text>
+        `;
+      });
+
+      let bars = '';
+      data.forEach((d, i) => {
+        const cx = padLeft + i * groupW + groupW / 2;
+        const barW = 18;
+        const h1 = (d.y2020 / maxVal) * chartH;
+        const h2 = (d.y2025 / maxVal) * chartH;
+        const y1 = 16 + chartH - h1;
+        const y2 = 16 + chartH - h2;
+
+        bars += `
+          <rect x="${cx - barW - 2}" y="${y1}" width="${barW}" height="${h1}" rx="3" fill="#94A3B8" />
+          <text x="${cx - barW / 2 - 2}" y="${y1 - 4}" text-anchor="middle" fill="#475569" font-size="9" font-weight="600">${d.y2020}%</text>
+
+          <rect x="${cx + 2}" y="${y2}" width="${barW}" height="${h2}" rx="3" fill="#0F766E" />
+          <text x="${cx + barW / 2 + 2}" y="${y2 - 4}" text-anchor="middle" fill="#0F766E" font-size="9" font-weight="700">${d.y2025}%</text>
+
+          <text x="${cx}" y="${height - 18}" text-anchor="middle" fill="#374151" font-size="8.5" font-family="Noto Sans KR, sans-serif">${escapeHtml(d.label)}</text>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto">
+          ${gridLines}
+          ${bars}
+          <g transform="translate(${width / 2 - 58}, ${height - 4})">
+            <rect x="0" y="-7" width="8" height="8" rx="2" fill="#94A3B8" />
+            <text x="12" y="0" fill="#475569" font-size="9">2020년</text>
+            <rect x="58" y="-7" width="8" height="8" rx="2" fill="#0F766E" />
+            <text x="70" y="0" fill="#0F766E" font-size="9" font-weight="600">2025년</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    // Dựng lưới giấy ô vuông 원고지
+    function renderWongojiGrid(text) {
+      const chars = Array.from(text || '');
+      // Hiển thị tối thiểu 100 ô, mở rộng theo bội số 20 để gọn gàng
+      const totalCells = Math.max(100, Math.ceil((chars.length + 10) / 20) * 20);
+      let html = '';
+      for (let i = 0; i < totalCells; i++) {
+        const ch = chars[i];
+        if (ch === undefined) {
+          html += `<div class="wongoji-cell"></div>`;
+        } else if (ch === ' ' || ch === '\n') {
+          html += `<div class="wongoji-cell is-space"></div>`;
+        } else if (/[.,?!]/.test(ch)) {
+          html += `<div class="wongoji-cell is-punct">${escapeHtml(ch)}</div>`;
+        } else {
+          html += `<div class="wongoji-cell">${escapeHtml(ch)}</div>`;
+        }
+      }
+      return `<div class="wongoji-grid">${html}</div>`;
+    }
+
+    // =========================================================
+    // 4. ĐIỀU HƯỚNG & RENDER 4 MÀN HÌNH
+    // =========================================================
+    function navigate(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-navy', isActive);
+        btn.classList.toggle('text-muted', !isActive);
+        const span = btn.querySelector('span');
+        if (span) {
+          span.classList.toggle('font-semibold', isActive);
+          span.classList.toggle('font-medium', !isActive);
+        }
+      });
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPractice(typeId, promptIdx = 0) {
+      state.currentType = typeId;
+      state.currentPromptIdx = promptIdx;
+      state.drafts = { ansA: '', ansB: '', essay: '' };
+      state.showHint = false;
+      state.showAnswer = false;
+      state.viewMode = 'editor';
+      state.editingSavedId = null;
+      state.checklist = { ending: false, length: false, formal: false, structure: false };
+      resetTimerForType(typeId);
+      navigate('practice');
+    }
+
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'home') container.innerHTML = renderHome();
+      else if (state.activeTab === 'practice') container.innerHTML = renderPractice();
+      else if (state.activeTab === 'saved') container.innerHTML = renderSaved();
+      else if (state.activeTab === 'tips') container.innerHTML = renderTips();
+    }
+
+    // ---------- MÀN HÌNH 1: TRANG CHỦ ----------
+    function renderHome() {
+      const completed = state.savedItems.length;
+      const goal = 10;
+      const pct = Math.min(100, Math.round((completed / goal) * 100));
+
+      const syncMeta = state.sync.source === 'sheets'
+        ? { label: 'Google Sheets CSV', cls: 'bg-teal-soft text-teal', dot: 'bg-teal' }
+        : state.sync.source === 'cache'
+          ? { label: 'Cache localStorage', cls: 'bg-amber-soft text-amber', dot: 'bg-amber' }
+          : { label: 'Dữ liệu mẫu mặc định', cls: 'bg-slate-100 text-slate-700', dot: 'bg-slate-500' };
+
+      return `
+        <div class="space-y-5 fade-in">
+          <!-- Thẻ lời chào & tiến độ -->
+          <section class="bg-navy text-white rounded-3xl p-5 shadow-soft relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/5"></div>
+            <div class="absolute -right-2 bottom-2 w-16 h-16 rounded-full bg-teal/30"></div>
+            <p class="text-xs text-sky-200 font-medium mb-1">Chào bạn, chúc bạn học tốt 오늘도 화이팅!</p>
+            <h2 class="text-xl font-bold tracking-tight mb-4">Cùng luyện Viết TOPIK II mỗi ngày</h2>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/10">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-medium text-sky-100">Tiến độ bài viết đã lưu</span>
+                <span class="font-bold">${completed} / ${goal} bài</span>
+              </div>
+              <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Trạng thái đồng bộ Google Sheets CSV -->
+          <section class="bg-white border border-border rounded-2xl p-4 shadow-soft flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${syncMeta.cls}">
+                  <span class="w-1.5 h-1.5 rounded-full ${syncMeta.dot}"></span>
+                  ${syncMeta.label}
+                </span>
+                <span class="text-[11px] text-muted">Cập nhật: ${escapeHtml(state.sync.lastSync)}</span>
+              </div>
+              <p class="text-xs text-gray-600 truncate">${escapeHtml(state.sync.message)}</p>
+            </div>
+            <button onclick="syncFromGoogleSheets(true)" ${state.sync.syncing ? 'disabled' : ''} class="shrink-0 text-xs font-semibold px-3.5 py-2 rounded-xl bg-teal text-white hover:opacity-95 disabled:opacity-60 active:scale-95 transition">
+              ${state.sync.syncing ? 'Đang đồng bộ...' : 'Đồng bộ ngay'}
+            </button>
+          </section>
+
+          <!-- 4 thẻ chọn nhanh dạng bài -->
+          <section>
+            <div class="flex items-center justify-between mb-3 px-0.5">
+              <h3 class="text-sm font-bold text-navy">Chọn dạng bài luyện tập</h3>
+              <span class="text-xs text-muted">Tổng: 100 điểm</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${QUESTION_TYPES.map(t => `
+                <button onclick="openPractice(${t.id}, 0)" class="text-left bg-white border border-border rounded-2xl p-4 shadow-soft hover:border-teal/40 active:scale-[0.98] transition-all flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full ${t.badge}">${t.label}</span>
+                    <span class="text-xs font-semibold text-muted">${t.points} điểm · ${t.timeSec / 60}p</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-navy text-sm mb-0.5">${t.title}</div>
+                    <div class="text-xs text-muted">
+                      ${t.id <= 52 ? `${PROMPTS[t.id].length} đề mẫu có gợi ý & giải thích` : `${PROMPTS[t.id].length} đề mẫu · Có bộ đếm chữ & giấy 원고지`}
+                    </div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Gợi ý nhỏ cho người dùng iPhone -->
+          <section class="bg-teal-soft/70 border border-teal/15 rounded-2xl p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-teal text-white flex items-center justify-center shrink-0 text-sm">
+              +
+            </div>
+            <div class="text-xs text-navy leading-relaxed">
+              <strong class="font-semibold">Mẹo dùng như app iOS:</strong> Mở bằng Safari trên iPhone → bấm nút <em>Chia sẻ</em> → chọn <strong>Thêm vào Màn hình chính</strong> để học toàn màn hình mượt mà.
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ---------- MÀN HÌNH 2: LUYỆN TẬP ----------
+    function renderPractice() {
+      const meta = QUESTION_TYPES.find(t => t.id === state.currentType);
+      const list = PROMPTS[state.currentType];
+      const prompt = list[state.currentPromptIdx] || list[0];
+      const isShort = state.currentType <= 52;
+
+      return `
+        <div class="space-y-4 fade-in">
+          <!-- Chọn nhanh dạng bài -->
+          <div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            ${QUESTION_TYPES.map(t => `
+              <button onclick="openPractice(${t.id}, 0)" class="shrink-0 text-xs font-semibold px-3.5 py-2 rounded-full border transition ${t.id === state.currentType ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white text-muted border-border'}">
+                ${t.label} (${t.points}đ)
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Chọn đề số + Đồng hồ -->
+          <div class="bg-white border border-border rounded-2xl p-3.5 shadow-soft flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${list.map((p, idx) => `
+                <button onclick="selectPrompt(${idx})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg transition ${idx === state.currentPromptIdx ? 'bg-teal-soft text-teal' : 'bg-cream text-muted'}">
+                  Đề ${idx + 1}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+              <span id="timer-display" class="font-mono text-sm font-bold text-navy bg-cream px-2.5 py-1 rounded-lg border border-border/80">
+                ${formatTime(state.timer.remaining)}
+              </span>
+              <button id="timer-toggle-btn" onclick="toggleTimer()" class="text-xs font-semibold px-3 py-1.5 rounded-lg ${state.timer.running ? 'bg-amber-soft text-amber' : 'bg-teal text-white'} transition active:scale-95">
+                ${state.timer.running ? 'Tạm dừng' : 'Bắt đầu'}
+              </button>
+              <button onclick="resetTimer()" title="Đặt lại đồng hồ" class="p-1.5 rounded-lg bg-cream text-muted hover:text-navy border border-border/80">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          ${isShort ? renderShortQuestion(prompt, meta) : renderEssayQuestion(prompt, meta)}
+
+          <!-- Thanh nút hành động: Lưu & Sao chép -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="saveCurrentWork()" class="bg-navy hover:bg-navy-dark text-white text-sm font-semibold py-3 rounded-2xl shadow-soft flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              ${state.editingSavedId ? 'Cập nhật bài' : 'Lưu bài làm'}
+            </button>
+            <button onclick="copyCurrentWork()" class="bg-white hover:bg-cream text-navy border border-border text-sm font-semibold py-3 rounded-2xl shadow-soft flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Sao chép bài
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShortQuestion(prompt, meta) {
+      return `
+        <div class="bg-white border border-border rounded-2xl p-4 shadow-soft space-y-4">
+          <div>
+            <span class="text-[11px] font-semibold text-teal bg-teal-soft px-2.5 py-0.5 rounded-full">${prompt.category}</span>
+            <h3 class="text-base font-bold text-navy mt-2">${prompt.title}</h3>
+          </div>
+
+          <div class="bg-cream border border-border/80 rounded-xl p-4 font-kr text-[15px] leading-7 text-gray-800 whitespace-pre-line">${escapeHtml(prompt.textBefore)}${escapeHtml(prompt.textAfter)}</div>
+
+          <!-- Ô nhập đáp án ㉠ và ㉡ -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Điền chỗ trống (㉠):</label>
+              <input type="text" value="${escapeHtml(state.drafts.ansA)}" oninput="state.drafts.ansA = this.value"
+                placeholder="Nhập cụm từ tiếng Hàn cho ㉠..."
+                class="w-full font-kr text-sm px-3.5 py-2.5 rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Điền chỗ trống (㉡):</label>
+              <input type="text" value="${escapeHtml(state.drafts.ansB)}" oninput="state.drafts.ansB = this.value"
+                placeholder="Nhập cụm từ tiếng Hàn cho ㉡..."
+                class="w-full font-kr text-sm px-3.5 py-2.5 rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal bg-white" />
+            </div>
+          </div>
+
+          <!-- Nút ẩn/hiện Gợi ý & Đáp án mẫu -->
+          <div class="flex gap-2 pt-1">
+            <button onclick="state.showHint = !state.showHint; renderApp();" class="flex-1 text-xs font-semibold py-2.5 rounded-xl border border-amber/30 bg-amber-soft/70 text-amber transition">
+              ${state.showHint ? 'Ẩn gợi ý ngữ pháp' : 'Xem gợi ý ngữ pháp'}
+            </button>
+            <button onclick="state.showAnswer = !state.showAnswer; renderApp();" class="flex-1 text-xs font-semibold py-2.5 rounded-xl border border-teal/30 bg-teal-soft text-teal transition">
+              ${state.showAnswer ? 'Ẩn đáp án mẫu' : 'Đáp án mẫu & Giải thích'}
+            </button>
+          </div>
+
+          ${state.showHint ? `
+            <div class="bg-amber-soft/40 border border-amber/20 rounded-xl p-3.5 text-xs text-gray-800 whitespace-pre-line leading-relaxed">
+              <strong class="text-amber block mb-1">Gợi ý ngữ pháp:</strong>
+              ${escapeHtml(prompt.hint)}
+            </div>
+          ` : ''}
+
+          ${state.showAnswer ? `
+            <div class="bg-teal-soft/50 border border-teal/20 rounded-xl p-3.5 text-xs text-gray-800 space-y-2 leading-relaxed">
+              <div class="font-kr text-sm">
+                <span class="font-bold text-teal">(㉠)</span> ${escapeHtml(prompt.answerA)}
+              </div>
+              <div class="font-kr text-sm">
+                <span class="font-bold text-teal">(㉡)</span> ${escapeHtml(prompt.answerB)}
+              </div>
+              <hr class="border-teal/15" />
+              <div class="whitespace-pre-line">${escapeHtml(prompt.explanation)}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderEssayQuestion(prompt, meta) {
+      const charCount = Array.from(state.drafts.essay || '').length;
+      const min = prompt.minChars;
+      const max = prompt.maxChars;
+      const status = charCount < min
+        ? { label: `Chưa đủ (cần thêm ${min - charCount} chữ)`, color: 'text-amber', bar: 'bg-amber' }
+        : charCount <= max
+          ? { label: 'Đạt chuẩn TOPIK!', color: 'text-teal', bar: 'bg-teal' }
+          : { label: `Vượt quá ${charCount - max} chữ`, color: 'text-rose-600', bar: 'bg-rose-500' };
+      const barPct = Math.min(100, Math.round((charCount / max) * 100));
+
+      return `
+        <div class="bg-white border border-border rounded-2xl p-4 shadow-soft space-y-4">
+          <div>
+            <span class="text-[11px] font-semibold text-navy bg-cream border border-border px-2.5 py-0.5 rounded-full">${prompt.category}</span>
+            <h3 class="text-base font-bold text-navy mt-2">${prompt.title}</h3>
+          </div>
+
+          ${prompt.chartData ? `
+            <div class="bg-cream border border-border/80 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-kr text-xs font-bold text-navy">${escapeHtml(prompt.surveyTitle)}</span>
+                <span class="font-kr text-[10px] text-muted">${escapeHtml(prompt.surveyOrg)}</span>
+              </div>
+              ${renderBarChartSVG(prompt.chartData)}
+              <div class="bg-white rounded-lg p-2.5 border border-border/60 text-xs space-y-1">
+                <div class="font-semibold text-navy">원인 (Nguyên nhân biến đổi):</div>
+                ${prompt.causes.map(c => `<div class="text-gray-700 font-kr">• ${escapeHtml(c)}</div>`).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="bg-cream border border-border/80 rounded-xl p-3.5 space-y-2.5">
+              <p class="font-kr text-[14px] leading-relaxed text-gray-800 whitespace-pre-line">${escapeHtml(prompt.promptText)}</p>
+              <div class="bg-white rounded-lg p-2.5 border border-border/60 text-xs space-y-1">
+                <div class="font-semibold text-navy">Dàn ý gợi ý:</div>
+                ${prompt.outline.map(o => `<div class="text-gray-700">• ${escapeHtml(o)}</div>`).join('')}
+              </div>
+            </div>
+          `}
+
+          <!-- Bộ đếm ký tự + Thanh tiến trình -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-navy">Số chữ (글자 수): <span id="char-count-num">${charCount}</span> / ${min}–${max}</span>
+              <span id="char-count-status" class="font-semibold ${status.color}">${status.label}</span>
+            </div>
+            <div class="w-full h-2 bg-cream rounded-full overflow-hidden border border-border/60">
+              <div id="char-count-bar" class="h-full ${status.bar} transition-all duration-200" style="width: ${barPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Chuyển đổi chế độ Soạn thảo / Giấy ô vuông (원고지) -->
+          <div class="flex bg-cream p-1 rounded-xl border border-border/70">
+            <button onclick="state.viewMode = 'editor'; renderApp();" class="flex-1 text-xs font-semibold py-2 rounded-lg transition ${state.viewMode === 'editor' ? 'bg-white text-navy shadow-sm' : 'text-muted'}">
+              Khung soạn thảo thường
+            </button>
+            <button onclick="state.viewMode = 'wongoji'; renderApp();" class="flex-1 text-xs font-semibold py-2 rounded-lg transition ${state.viewMode === 'wongoji' ? 'bg-white text-navy shadow-sm' : 'text-muted'}">
+              Xem trước giấy 원고지
+            </button>
+          </div>
+
+          ${state.viewMode === 'editor' ? `
+            <textarea rows="8" oninput="handleEssayInput(this.value, ${min}, ${max})"
+              placeholder="Bắt đầu viết bài tiếng Hàn tại đây (tính cả dấu cách và dấu câu theo chuẩn TOPIK)..."
+              class="w-full font-kr text-[15px] leading-relaxed p-3.5 rounded-xl border border-border focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal bg-white resize-y">${escapeHtml(state.drafts.essay)}</textarea>
+          ` : `
+            <div class="space-y-2">
+              <p class="text-[11px] text-muted">Xem trước cách phân bổ ký tự, dấu cách và dấu câu trên ô vuông 원고지:</p>
+              ${renderWongojiGrid(state.drafts.essay)}
+            </div>
+          `}
+
+          <!-- Checklist tự kiểm tra -->
+          <div class="bg-cream/80 border border-border/70 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-bold text-navy">Checklist tự kiểm tra trước khi nộp:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+              ${[
+                { key: 'ending', label: 'Đúng đuôi câu -(ㄴ/는)다' },
+                { key: 'length', label: `Đủ số chữ (${min}–${max} chữ)` },
+                { key: 'formal', label: 'Không dùng ngôn ngữ nói' },
+                { key: 'structure', label: 'Đúng cấu trúc Mở - Thân - Kết' },
+              ].map(item => `
+                <label class="flex items-center gap-2 cursor-pointer select-none text-gray-700">
+                  <input type="checkbox" ${state.checklist[item.key] ? 'checked' : ''} onchange="state.checklist['${item.key}'] = this.checked" class="w-4 h-4 accent-teal rounded" />
+                  <span>${item.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Nút xem bài viết mẫu -->
+          <button onclick="state.showAnswer = !state.showAnswer; renderApp();" class="w-full text-xs font-semibold py-2.5 rounded-xl border border-teal/30 bg-teal-soft text-teal transition">
+            ${state.showAnswer ? 'Ẩn bài viết mẫu & từ vựng' : 'Xem bài viết mẫu & Từ vựng ăn điểm'}
+          </button>
+
+          ${state.showAnswer ? `
+            <div class="bg-teal-soft/50 border border-teal/20 rounded-xl p-3.5 text-xs space-y-3">
+              <div>
+                <div class="font-bold text-teal mb-1">Bài viết mẫu tham khảo:</div>
+                <p class="font-kr text-[13.5px] leading-relaxed text-gray-800 whitespace-pre-line">${escapeHtml(prompt.sampleAnswer)}</p>
+              </div>
+              <hr class="border-teal/15" />
+              <div>
+                <div class="font-bold text-navy mb-1">Từ vựng / Cấu trúc ăn điểm:</div>
+                <ul class="space-y-1 text-gray-700 font-kr">
+                  ${prompt.keyVocab.map(v => `<li>• ${escapeHtml(v)}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function handleEssayInput(val, min, max) {
+      state.drafts.essay = val;
+      const charCount = Array.from(val).length;
+      const numEl = document.getElementById('char-count-num');
+      const statusEl = document.getElementById('char-count-status');
+      const barEl = document.getElementById('char-count-bar');
+      if (!numEl || !statusEl || !barEl) return;
+
+      numEl.textContent = charCount;
+      const pct = Math.min(100, Math.round((charCount / max) * 100));
+      barEl.style.width = `${pct}%`;
+
+      if (charCount < min) {
+        statusEl.textContent = `Chưa đủ (cần thêm ${min - charCount} chữ)`;
+        statusEl.className = 'font-semibold text-amber';
+        barEl.className = 'h-full bg-amber transition-all duration-200';
+      } else if (charCount <= max) {
+        statusEl.textContent = 'Đạt chuẩn TOPIK!';
+        statusEl.className = 'font-semibold text-teal';
+        barEl.className = 'h-full bg-teal transition-all duration-200';
+      } else {
+        statusEl.textContent = `Vượt quá ${charCount - max} chữ`;
+        statusEl.className = 'font-semibold text-rose-600';
+        barEl.className = 'h-full bg-rose-500 transition-all duration-200';
+      }
+    }
+
+    function selectPrompt(idx) {
+      state.currentPromptIdx = idx;
+      state.drafts = { ansA: '', ansB: '', essay: '' };
+      state.showHint = false;
+      state.showAnswer = false;
+      state.editingSavedId = null;
+      resetTimerForType(state.currentType);
+      renderApp();
+    }
+
+    function saveCurrentWork() {
+      const prompt = PROMPTS[state.currentType][state.currentPromptIdx];
+      const isShort = state.currentType <= 52;
+      const content = isShort
+        ? `(㉠) ${state.drafts.ansA.trim()}\n(㉡) ${state.drafts.ansB.trim()}`
+        : state.drafts.essay.trim();
+
+      if ((isShort && !state.drafts.ansA.trim() && !state.drafts.ansB.trim()) || (!isShort && !content)) {
+        showToast('Bạn chưa nhập nội dung bài làm!');
+        return;
+      }
+
+      const charCount = isShort
+        ? Array.from(state.drafts.ansA + state.drafts.ansB).length
+        : Array.from(state.drafts.essay).length;
+
+      const now = new Date();
+      const timestamp = now.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      if (state.editingSavedId) {
+        const idx = state.savedItems.findIndex(i => i.id === state.editingSavedId);
+        if (idx !== -1) {
+          state.savedItems[idx] = {
+            ...state.savedItems[idx],
+            drafts: { ...state.drafts },
+            content,
+            charCount,
+            updatedAt: timestamp
+          };
+          persistSaved();
+          showToast('Đã cập nhật bài đã lưu!');
+          return;
+        }
+      }
+
+      state.savedItems.unshift({
+        id: 'save-' + Date.now(),
+        typeId: state.currentType,
+        promptIdx: state.currentPromptIdx,
+        promptTitle: prompt.title,
+        drafts: { ...state.drafts },
+        content,
+        charCount,
+        createdAt: timestamp
+      });
+      persistSaved();
+      showToast('Đã lưu bài vào máy!');
+    }
+
+    function copyCurrentWork() {
+      const prompt = PROMPTS[state.currentType][state.currentPromptIdx];
+      const isShort = state.currentType <= 52;
+      const header = `[Topik Cùng HYO - Câu ${state.currentType}] ${prompt.title}\n`;
+      const body = isShort
+        ? `(㉠) ${state.drafts.ansA || '...'}\n(㉡) ${state.drafts.ansB || '...'}`
+        : `${state.drafts.essay || '...'}\n\n(Số chữ: ${Array.from(state.drafts.essay).length})`;
+      copyText(header + '\n' + body);
+    }
+
+    // ---------- MÀN HÌNH 3: BÀI ĐÃ LƯU ----------
+    function renderSaved() {
+      if (state.savedItems.length === 0) {
+        return `
+          <div class="bg-white border border-border rounded-3xl p-8 text-center shadow-soft space-y-3 fade-in mt-4">
+            <div class="w-12 h-12 rounded-2xl bg-cream text-muted flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </div>
+            <h3 class="font-bold text-navy text-base">Chưa có bài viết nào được lưu</h3>
+            <p class="text-xs text-muted leading-relaxed">Hãy chọn một dạng bài ở mục Luyện tập và bấm "Lưu bài làm" để theo dõi quá trình tiến bộ của bạn.</p>
+            <button onclick="navigate('practice')" class="mt-2 inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-teal text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+              Bắt đầu luyện viết ngay
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-bold text-navy">Bài viết đã lưu (${state.savedItems.length})</h2>
+            <span class="text-[11px] text-muted">Lưu trữ trên thiết bị này</span>
+          </div>
+
+          ${state.savedItems.map(item => `
+            <article class="bg-white border border-border rounded-2xl p-4 shadow-soft space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy text-white">Câu ${item.typeId}</span>
+                  <h3 class="text-sm font-bold text-navy mt-1.5">${escapeHtml(item.promptTitle)}</h3>
+                  <p class="text-[11px] text-muted mt-0.5">${escapeHtml(item.updatedAt || item.createdAt)} · ${item.charCount} chữ</p>
+                </div>
+              </div>
+
+              <div class="bg-cream rounded-xl p-3 font-kr text-xs leading-relaxed text-gray-800 whitespace-pre-line max-h-28 overflow-hidden relative">${escapeHtml(item.content)}</div>
+
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <button onclick="editSavedItem('${item.id}')" class="text-xs font-semibold py-2 rounded-xl bg-teal-soft text-teal">
+                  Sửa tiếp
+                </button>
+                <button onclick="copySavedItem('${item.id}')" class="text-xs font-semibold py-2 rounded-xl bg-cream text-navy border border-border/80">
+                  Sao chép
+                </button>
+                <button onclick="deleteSavedItem('${item.id}')" class="text-xs font-semibold py-2 rounded-xl bg-rose-50 text-rose-600">
+                  Xóa
+                </button>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function editSavedItem(id) {
+      const item = state.savedItems.find(i => i.id === id);
+      if (!item) return;
+      state.currentType = item.typeId;
+      state.currentPromptIdx = item.promptIdx || 0;
+      state.drafts = { ...item.drafts };
+      state.editingSavedId = item.id;
+      state.viewMode = 'editor';
+      resetTimerForType(item.typeId);
+      navigate('practice');
+    }
+
+    function copySavedItem(id) {
+      const item = state.savedItems.find(i => i.id === id);
+      if (!item) return;
+      copyText(`[Topik Cùng HYO - Câu ${item.typeId}] ${item.promptTitle}\n\n${item.content}`);
+    }
+
+    function deleteSavedItem(id) {
+      state.savedItems = state.savedItems.filter(i => i.id !== id);
+      persistSaved();
+      showToast('Đã xóa bài viết.');
+      renderApp();
+    }
+
+    // ---------- MÀN HÌNH 4: MẸO VIẾT ----------
+    function renderTips() {
+      const categories = ['Câu 51', 'Câu 52', 'Câu 53', 'Câu 54', 'Quy tắc 원고지'];
+      const groupedMap = new Map();
+      TIPS_DATA.forEach(tip => {
+        const cat = tip.category || tip.badge || 'Ghi chú chung';
+        if (!groupedMap.has(cat)) groupedMap.set(cat, []);
+        groupedMap.get(cat).push(tip);
+      });
+
+      const orderedKeys = [
+        ...categories.filter(c => groupedMap.has(c)),
+        ...Array.from(groupedMap.keys()).filter(c => !categories.includes(c))
+      ];
+
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="flex items-center justify-between px-1 gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-navy">Cẩm nang & Mẫu câu ăn điểm</h2>
+              <p class="text-xs text-muted mt-0.5">Nhóm theo dạng bài · Tự động cập nhật từ GhiChu CSV.</p>
+            </div>
+            <button onclick="openSettingsModal()" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white border border-border text-navy shrink-0">
+              Cấu hình CSV
+            </button>
+          </div>
+
+          ${orderedKeys.map(cat => `
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2 px-1">
+                <span class="w-2 h-2 rounded-full bg-teal"></span>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-navy">${escapeHtml(cat)}</h3>
+              </div>
+              ${groupedMap.get(cat).map(tip => `
+                <section class="bg-white border border-border rounded-2xl p-4 shadow-soft space-y-2.5">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 class="text-sm font-bold text-navy">${escapeHtml(tip.title)}</h4>
+                    <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-soft text-teal">${escapeHtml(tip.badge || cat)}</span>
+                  </div>
+                  <ul class="space-y-1.5 text-xs text-gray-700 leading-relaxed font-kr">
+                    ${tip.points.map(p => `<li class="flex gap-2"><span class="text-teal font-bold">•</span><span>${p}</span></li>`).join('')}
+                  </ul>
+                </section>
+              `).join('')}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 5. MODAL CÀI ĐẶT GOOGLE SHEETS CSV
+    // =========================================================
+    function openSettingsModal() {
+      const { debaiUrl, ghichuUrl } = getConfiguredUrls();
+      document.getElementById('input-debai-url').value = debaiUrl;
+      document.getElementById('input-ghichu-url').value = ghichuUrl;
+      const resEl = document.getElementById('settings-test-result');
+      resEl.classList.add('hidden');
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSettingsBackdropClick(event) {
+      if (event.target.id === 'settings-modal') closeSettingsModal();
+    }
+
+    async function testSheetConnections() {
+      const debaiUrl = document.getElementById('input-debai-url').value.trim();
+      const ghichuUrl = document.getElementById('input-ghichu-url').value.trim();
+      const resEl = document.getElementById('settings-test-result');
+      resEl.classList.remove('hidden');
+
+      if (!debaiUrl && !ghichuUrl) {
+        resEl.className = 'text-xs rounded-xl p-2.5 border bg-amber-soft/60 border-amber/30 text-amber';
+        resEl.textContent = 'Vui lòng dán ít nhất 1 link CSV (DeBai hoặc GhiChu) để kiểm tra.';
+        return;
+      }
+
+      resEl.className = 'text-xs rounded-xl p-2.5 border bg-cream border-border text-navy';
+      resEl.textContent = 'Đang kiểm tra kết nối CSV...';
+
+      const msgs = [];
+      if (debaiUrl) {
+        try {
+          const rows = parseCSV(await fetchCsvText(debaiUrl));
+          msgs.push(`DeBai: OK (${rows.length} dòng)`);
+        } catch (e) {
+          msgs.push(`DeBai: Lỗi (${e.message})`);
+        }
+      }
+      if (ghichuUrl) {
+        try {
+          const rows = parseCSV(await fetchCsvText(ghichuUrl));
+          msgs.push(`GhiChu: OK (${rows.length} dòng)`);
+        } catch (e) {
+          msgs.push(`GhiChu: Lỗi (${e.message})`);
+        }
+      }
+
+      const hasError = msgs.some(m => m.includes('Lỗi'));
+      resEl.className = hasError
+        ? 'text-xs rounded-xl p-2.5 border bg-rose-50 border-rose-200 text-rose-700'
+        : 'text-xs rounded-xl p-2.5 border bg-teal-soft border-teal/30 text-teal';
+      resEl.textContent = msgs.join(' · ');
+    }
+
+    async function saveAndSyncSettings() {
+      const debaiUrl = document.getElementById('input-debai-url').value.trim();
+      const ghichuUrl = document.getElementById('input-ghichu-url').value.trim();
+      saveConfiguredUrls(debaiUrl, ghichuUrl);
+      closeSettingsModal();
+      await syncFromGoogleSheets(true);
+    }
+
+    function resetSheetSettings() {
+      localStorage.removeItem(SHEET_URLS_KEY);
+      localStorage.removeItem(SHEET_CACHE_KEY);
+      document.getElementById('input-debai-url').value = SHEET_DEBAI_CSV_URL;
+      document.getElementById('input-ghichu-url').value = SHEET_GHICHU_CSV_URL;
+      [51, 52, 53, 54].forEach(k => { PROMPTS[k] = BUILTIN_PROMPTS[k]; });
+      TIPS_DATA.splice(0, TIPS_DATA.length, ...BUILTIN_TIPS);
+      state.sync = {
+        source: 'fallback',
+        lastSync: 'Chưa đồng bộ',
+        syncing: false,
+        message: 'Đã khôi phục dữ liệu mẫu mặc định.'
+      };
+      updateSyncHeaderBadge();
+      renderApp();
+      showToast('Đã khôi phục cài đặt mặc định.');
+    }
+
+    // Khởi chạy ứng dụng
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSaved();
+      const cached = loadCachedSheetData();
+      if (cached && (cached.debaiRows || cached.ghichuRows)) {
+        if (cached.debaiRows) mapDeBaiRowsToPrompts(cached.debaiRows);
+        if (cached.ghichuRows) mapGhiChuRowsToTips(cached.ghichuRows);
+        state.sync = {
+          source: 'cache',
+          lastSync: cached.syncedAt || 'Đã lưu cục bộ',
+          syncing: false,
+          message: 'Đang tải bản mới từ Google Sheets...'
+        };
+      }
+      updateSyncHeaderBadge();
+      renderApp();
+      syncFromGoogleSheets(false);
+    });
+  </script>
+</body>
+</html>
