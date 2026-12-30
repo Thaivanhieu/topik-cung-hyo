@@ -162,7 +162,7 @@
       <div id="header-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal-soft text-teal">
         Tự học mỗi ngày
       </div>
-      <button onclick="openSettingsModal()" title="Cài đặt Google Sheets CSV" aria-label="Cài đặt" class="ml-2 p-2 rounded-xl bg-white border border-border text-navy hover:bg-cream active:scale-95 transition">
+      <button id="btn-settings" hidden onclick="openSettingsModal()" title="Cài đặt Google Sheets CSV" aria-label="Cài đặt" class="ml-2 p-2 rounded-x...">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1718,7 +1718,18 @@
       updateSyncHeaderBadge();
       renderApp();
       syncFromGoogleSheets(false);
-    });
-  </script>
+        // Chỉ hiện nút bánh răng Cài đặt khi có ?admin=1
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('admin') === '1') {
+    localStorage.setItem('topik_hyo_admin', '1');
+  }
+  const isAdmin = params.get('admin') === '1' || localStorage.getItem('topik_hyo_admin') === '1';
+  const btn = document.getElementById('btn-settings') || document.querySelector('button[onclick*="openSettingsModal"]');
+  if (btn && isAdmin) {
+    btn.hidden = false;
+    btn.classList.remove('hidden');
+    btn.style.display = '';
+  }
+});
+</script>
 </body>
-</html>
